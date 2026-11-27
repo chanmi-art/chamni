@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chanmi Crochet | Handmade Crochet Boutique</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FAF7F2',
+                        warmWhite: '#FFFDF9',
+                        sand: '#EFE9E0',
+                        terracotta: '#9E6E64',
+                        terracottaDark: '#82574E',
+                        sage: '#7A8B76',
+                        sageLight: '#E8EDE7',
+                        espresso: '#2D241E',
+                        taupe: '#786B61'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #2D241E;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+        /* Subtle yarn-inspired background pattern */
+        .yarn-bg {
+            background-image: radial-gradient(#C86D5118 1px, transparent 1px), radial-gradient(#7A8B7618 1px, #FAF7F2 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        /* Smooth transitions */
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px -8px rgba(45, 36, 30, 0.12);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D6CBBF;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C86D51;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="yarn-bg min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-espresso text-cream text-xs sm:text-sm py-2 px-4 text-center font-medium tracking-wide">
+        🧶 Handmade with love in Pakistan • Cash on Delivery Nationwide • Custom Orders Available!
+    </div>
+
+    <!-- Navigation Header -->
+    <header class="sticky top-0 z-40 bg-warmWhite/95 backdrop-blur-md border-b border-sand shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16 sm:h-20">
+                <!-- Brand Logo -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('shop')">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#F5F1EC] overflow-hidden flex items-center justify-center border-2 border-terracotta/30 shadow-xs flex-shrink-0">
+                        <img id="header-brand-logo" src="" alt="Chanmi Crochet Logo" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h1 id="header-brand-name" class="font-serif text-xl sm:text-2xl font-bold text-espresso tracking-tight leading-none">Chanmi Crochet</h1>
+                        <p class="text-[11px] text-taupe font-medium tracking-wider uppercase mt-0.5">Est. 2023 • Aesthetic Design</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1.5 sm:gap-3">
+                    <button onclick="switchTab('shop')" id="nav-shop" class="nav-btn px-3 sm:px-4 py-2 rounded-full text-sm font-semibold transition-all bg-espresso text-cream">
+                        Shop
+                    </button>
+                    <button onclick="switchTab('seller')" id="nav-seller" class="nav-btn px-3 sm:px-4 py-2 rounded-full text-sm font-semibold transition-all text-espresso hover:bg-sand flex items-center gap-1.5">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-terracotta"></i>
+                        <span class="hidden sm:inline">Seller Panel</span>
+                        <span class="sm:hidden">Admin</span>
+                    </button>
+                    <button onclick="switchTab('orders')" id="nav-orders" class="nav-btn px-3 sm:px-4 py-2 rounded-full text-sm font-semibold transition-all text-espresso hover:bg-sand flex items-center gap-1.5 relative">
+                        <i data-lucide="package" class="w-4 h-4 text-sage"></i>
+                        <span class="hidden md:inline">Orders</span>
+                        <span id="orders-badge" class="hidden bg-sage text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+                    </button>
+                    
+                    <!-- Cart Button -->
+                    <button onclick="toggleCartDrawer(true)" class="relative ml-1 p-2.5 rounded-full bg-terracotta text-white hover:bg-terracottaDark transition-all shadow-sm flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span class="hidden sm:inline text-sm font-semibold pr-1">Cart</span>
+                        <span id="cart-count" class="absolute -top-1.5 -right-1.5 bg-espresso text-cream text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-warmWhite">0</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow">
+        
+        <!-- ==================== TAB 1: SHOP VIEW ==================== -->
+        <section id="view-shop" class="animate-fade-in">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden bg-gradient-to-br from-sand/80 via-cream to-sageLight/60 border-b border-sand">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-warmWhite border border-terracotta/25 text-terracotta text-xs font-semibold tracking-wide uppercase shadow-sm">
+                                <img id="hero-badge-logo" src="" alt="Chanmi" class="w-5 h-5 rounded-full object-cover border border-terracotta/20">
+                                Est. 2023 • 100% Hand-Stitched Yarn Art
+                            </span>
+                            <h2 class="font-serif text-3xl sm:text-5xl font-bold text-espresso leading-tight">
+                                Cozy Stitches Made With <span class="text-terracotta italic">Warmth & Care</span>
+                            </h2>
+                            <p class="text-taupe text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                                Discover timeless crochet bouquets, cute amigurumi plushies, aesthetic tote bags, and bespoke gifts crafted loop by loop just for you.
+                            </p>
+                            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                                <a href="#catalog-section" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-terracottaDark text-white font-semibold text-sm sm:text-base shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+                                    Explore Collection <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                                </a>
+                                <button onclick="switchTab('seller')" class="px-6 py-3.5 rounded-full bg-warmWhite hover:bg-sand text-espresso border border-espresso/15 font-semibold text-sm sm:text-base transition-all flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-sage"></i> Add Your Products
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Decorative Illustrated Showcase Card -->
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="relative w-full max-w-sm bg-warmWhite p-6 rounded-3xl border border-sand shadow-xl">
+                                <!-- Circular Brand Profile Picture Seal -->
+                                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full mx-auto -mt-12 mb-3 bg-[#F5F1EC] p-1 border-2 border-terracotta/35 shadow-md overflow-hidden">
+                                    <img id="hero-card-logo" src="" alt="Chanmi Crochet Profile" class="w-full h-full rounded-full object-cover">
+                                </div>
+                                <div class="aspect-[4/3] rounded-2xl bg-gradient-to-tr from-terracotta/15 via-sand/40 to-sage/20 flex flex-col items-center justify-center p-5 relative overflow-hidden">
+                                    <!-- Aesthetic Crochet Bouquet SVG Illustration -->
+                                    <svg class="w-40 h-40 drop-shadow-md" viewBox="0 0 200 200" fill="none">
+                                        <path d="M85 135 Q70 125 75 142 Q85 145 100 138 Q115 145 125 142 Q130 125 115 135 Z" fill="#C86D51"/>
+                                        <circle cx="100" cy="138" r="5" fill="#A8553C"/>
+                                        <!-- Stems & Leaves -->
+                                        <path d="M100 110 L75 75 M100 110 L100 60 M100 110 L125 75" stroke="#5E735A" stroke-width="4" stroke-linecap="round"/>
+                                        <ellipse cx="72" cy="92" rx="10" ry="5" transform="rotate(-30 72 92)" fill="#7A8B76"/>
+                                        <ellipse cx="128" cy="92" rx="10" ry="5" transform="rotate(30 128 92)" fill="#7A8B76"/>
+                                        <!-- Crochet Sunflower 1 (Center) -->
+                                        <g transform="translate(100, 58)">
+                                            <circle cx="0" cy="-16" r="7" fill="#F2B84B"/>
+                                            <circle cx="14" cy="-8" r="7" fill="#F2B84B"/>
+                                            <circle cx="14" cy="8" r="7" fill="#F2B84B"/>
+                                            <circle cx="0" cy="16" r="7" fill="#F2B84B"/>
+                                            <circle cx="-14" cy="8" r="7" fill="#F2B84B"/>
+                                            <circle cx="-14" cy="-8" r="7" fill="#F2B84B"/>
+                                            <circle cx="0" cy="0" r="11" fill="#5C3A21"/>
+                                            <circle cx="-3" cy="-2" r="1.5" fill="#8C5E3C"/>
+                                            <circle cx="3" cy="2" r="1.5" fill="#8C5E3C"/>
+                                        </g>
+                                        <!-- Crochet Rose Left -->
+                                        <g transform="translate(70, 74)">
+                                            <circle cx="0" cy="0" r="14" fill="#D97A64"/>
+                                            <path d="M-6 -4 C-2 -9, 6 -8, 7 -2 C8 4, 1 8, -4 5 C-8 2, -6 -4, 0 -3" stroke="#A8553C" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                                        </g>
+                                        <!-- Crochet Tulip Right -->
+                                        <g transform="translate(130, 74)">
+                                            <path d="M-11 -4 C-11 10, 11 10, 11 -4 L6 -12 L0 -6 L-6 -12 Z" fill="#E8998D"/>
+                                        </g>
+                                    </svg>
+                                    <span class="mt-2 text-xs font-semibold text-taupe bg-warmWhite/90 px-3 py-1 rounded-full border border-sand">
+                                        Everlasting Crochet Flowers 🌻
+                                    </span>
+                                </div>
+                                <div class="mt-4 flex items-center justify-between">
+                                    <div>
+                                        <p class="font-serif font-bold text-espresso">Custom Gift Wrapping</p>
+                                        <p class="text-xs text-taupe">Available on all orders across Pakistan</p>
+                                    </div>
+                                    <span class="w-9 h-9 rounded-full bg-sageLight text-sage flex items-center justify-center font-bold text-sm">
+                                        PKR
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catalog Filter & Search Section -->
+            <div id="catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-espresso">Our Handmade Collection</h3>
+                        <p class="text-sm text-taupe mt-1">Select your favorite crochet items and order easily via Cash on Delivery or WhatsApp.</p>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative w-full md:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="search-input" oninput="renderProducts()" placeholder="Search crochet items..." 
+                            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-warmWhite border border-sand text-sm focus:outline-none focus:border-terracotta transition-colors">
+                    </div>
+                </div>
+
+                <!-- Category Pills -->
+                <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar">
+                    <button onclick="setCategory('All')" class="cat-pill active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-espresso text-cream transition-all whitespace-nowrap">
+                        All Items
+                    </button>
+                    <button onclick="setCategory('Flowers & Bouquets')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-warmWhite text-espresso border border-sand hover:border-terracotta transition-all whitespace-nowrap">
+                        🌻 Flowers & Bouquets
+                    </button>
+                    <button onclick="setCategory('Amigurumi & Toys')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-warmWhite text-espresso border border-sand hover:border-terracotta transition-all whitespace-nowrap">
+                        🧸 Amigurumi & Toys
+                    </button>
+                    <button onclick="setCategory('Bags & Accessories')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-warmWhite text-espresso border border-sand hover:border-terracotta transition-all whitespace-nowrap">
+                        👜 Bags & Accessories
+                    </button>
+                    <button onclick="setCategory('Home Decor')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-warmWhite text-espresso border border-sand hover:border-terracotta transition-all whitespace-nowrap">
+                        🏠 Home Decor
+                    </button>
+                    <button onclick="setCategory('Baby & Wearables')" class="cat-pill px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-warmWhite text-espresso border border-sand hover:border-terracotta transition-all whitespace-nowrap">
+                        🧦 Baby & Wearables
+                    </button>
+                </div>
+
+                <!-- Products Grid -->
+                <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    <!-- Products dynamically injected here -->
+                </div>
+
+                <!-- Empty Search State -->
+                <div id="empty-products" class="hidden text-center py-16 bg-warmWhite rounded-3xl border border-sand">
+                    <div class="w-16 h-16 bg-sand/60 rounded-full flex items-center justify-center mx-auto mb-3 text-taupe">
+                        <i data-lucide="search-x" class="w-8 h-8"></i>
+                    </div>
+                    <h4 class="font-serif text-xl font-bold text-espresso">No crochet items found</h4>
+                    <p class="text-sm text-taupe mt-1">Try changing your search keyword or category filter.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: SELLER PANEL (ADMIN MODE) ==================== -->
+        <section id="view-seller" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Seller Dashboard</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso mt-1">Manage Your Crochet Shop</h2>
+                    <p class="text-sm text-taupe mt-1">Add new handmade products, customize your shop WhatsApp number, or remove sold-out items.</p>
+                </div>
+                <button onclick="switchTab('shop')" class="self-start sm:self-auto px-4 py-2.5 rounded-full bg-warmWhite border border-sand text-sm font-semibold text-espresso hover:bg-sand transition-all flex items-center gap-2">
+                    <i data-lucide="eye" class="w-4 h-4"></i> Preview Storefront
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Left Column: Add Product Form & Store Settings -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Add New Product Card -->
+                    <div class="bg-warmWhite p-6 sm:p-7 rounded-3xl border border-sand shadow-sm">
+                        <h3 class="font-serif text-xl font-bold text-espresso mb-4 flex items-center gap-2">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-terracotta"></i> Add New Crochet Product
+                        </h3>
+                        <form id="add-product-form" onsubmit="handleAddProduct(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-espresso uppercase tracking-wide mb-1.5">Product Name *</label>
+                                <input type="text" id="prod-name" required placeholder="e.g., Pastel Crochet Tulip Bouquet" 
+                                    class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-espresso uppercase tracking-wide mb-1.5">Price (PKR) *</label>
+                                    <input type="number" id="prod-price" required min="50" step="10" placeholder="e.g., 1850" 
+                                        class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-espresso uppercase tracking-wide mb-1.5">Category *</label>
+                                    <select id="prod-category" class="w-full px-3 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta">
+                                        <option value="Flowers & Bouquets">Flowers & Bouquets</option>
+                                        <option value="Amigurumi & Toys">Amigurumi & Toys</option>
+                                        <option value="Bags & Accessories">Bags & Accessories</option>
+                                        <option value="Home Decor">Home Decor</option>
+                                        <option value="Baby & Wearables">Baby & Wearables</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-espresso uppercase tracking-wide mb-1.5">Description *</label>
+                                <textarea id="prod-desc" rows="3" required placeholder="Describe yarn quality, size, color customization options..." 
+                                    class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta"></textarea>
+                            </div>
+
+                            <!-- Image Upload or URL -->
+                            <div class="bg-cream/80 p-4 rounded-2xl border border-dashed border-terracotta/40 space-y-3">
+                                <label class="block text-xs font-semibold text-espresso uppercase tracking-wide">Product Photo (Upload or Paste URL)</label>
+                                
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <label class="cursor-pointer flex-1 px-3 py-2 rounded-xl bg-warmWhite border border-sand hover:border-terracotta text-xs font-semibold text-espresso flex items-center justify-center gap-2 transition-all">
+                                        <i data-lucide="upload" class="w-4 h-4 text-terracotta"></i>
+                                        <span>Upload Photo</span>
+                                        <input type="file" id="prod-file" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                                    </label>
+                                    <span class="text-xs text-taupe self-center text-center">OR</span>
+                                    <input type="url" id="prod-img-url" oninput="previewImageUrl(this.value)" placeholder="Paste image link..." 
+                                        class="flex-1 px-3 py-2 rounded-xl bg-warmWhite border border-sand text-xs focus:outline-none focus:border-terracotta">
+                                </div>
+
+                    <!-- Shop Settings Card (Brand Name, Profile Picture & WhatsApp Number) -->
+                    <div class="bg-warmWhite p-6 rounded-3xl border border-sand shadow-sm">
+                        <h3 class="font-serif text-lg font-bold text-espresso mb-3 flex items-center gap-2">
+                            <i data-lucide="settings" class="w-5 h-5 text-sage"></i> Shop & Profile Settings
+                        </h3>
+                        <div class="space-y-3">
+                            <!-- Brand Profile Picture Updater -->
+                            <div class="flex items-center gap-3 p-3 rounded-2xl bg-cream border border-sand">
+                                <img id="setting-logo-preview" src="" alt="Brand Profile" class="w-14 h-14 rounded-full object-cover border-2 border-terracotta/30 bg-[#F5F1EC] flex-shrink-0">
+                                <div class="flex-1 min-w-0">
+                                    <label class="block text-xs font-semibold text-espresso mb-1">Brand Profile Picture</label>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-warmWhite border border-sand hover:border-terracotta text-[11px] font-semibold text-espresso inline-flex items-center gap-1.5 transition-all">
+                                            <i data-lucide="camera" class="w-3.5 h-3.5 text-terracotta"></i> Change Logo
+                                            <input type="file" accept="image/*" onchange="handleBrandLogoUpload(event)" class="hidden">
+                                        </label>
+                                        <button type="button" onclick="resetBrandLogo()" class="text-[11px] text-taupe hover:text-terracotta underline">
+                                            Reset Default
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-taupe mb-1">Your Brand Name</label>
+                                <input type="text" id="setting-brand" value="Chanmi Crochet" 
+                                    class="w-full px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-sage">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-taupe mb-1">Seller WhatsApp Number (with 92)</label>
+                                <input type="text" id="setting-whatsapp" placeholder="923001234567" value="923001234567"
+                                    class="w-full px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-sage">
+                                <p class="text-[11px] text-taupe mt-1">Customer orders will be formatted and sent directly to this WhatsApp number.</p>
+                            </div>
+                            <button onclick="saveShopSettings()" class="w-full py-2.5 rounded-xl bg-sage hover:opacity-90 text-white text-xs font-semibold transition-all">
+                                Save Shop Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Manage Existing Products List -->
+                <div class="lg:col-span-7">
+                    <div class="bg-warmWhite p-6 sm:p-7 rounded-3xl border border-sand shadow-sm">
+                        <div class="flex items-center justify-between mb-5">
+                            <div>
+                                <h3 class="font-serif text-xl font-bold text-espresso">Your Listed Products (<span id="admin-product-count">0</span>)</h3>
+                                <p class="text-xs text-taupe">Changes save automatically in your browser.</p>
+                            </div>
+                            <button onclick="resetDemoProducts()" class="text-xs text-terracotta hover:underline font-medium">
+                                Restore Demo Items
+                            </button>
+                        </div>
+
+                        <div id="admin-products-list" class="space-y-3">
+                            <!-- Admin product rows injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: SELLER ORDERS VIEW ==================== -->
+        <section id="view-orders" class="hidden max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 animate-fade-in">
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sage">Order History</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso mt-1">Customer Orders</h2>
+                    <p class="text-sm text-taupe mt-1">Track orders placed through your storefront and follow up on WhatsApp.</p>
+                </div>
+                <button onclick="switchTab('shop')" class="self-start sm:self-auto px-4 py-2.5 rounded-full bg-espresso text-cream text-sm font-semibold hover:opacity-90 transition-all">
+                    + New Order
+                </button>
+            </div>
+
+            <div id="orders-list-container" class="space-y-4">
+                <!-- Saved orders injected here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== SLIDE-OVER SHOPPING CART & CHECKOUT DRAWER ==================== -->
+    <div id="cart-drawer-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 bg-espresso/40 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-warmWhite z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l border-sand">
+        
+        <!-- Drawer Header -->
+        <div class="px-6 py-4 border-b border-sand flex items-center justify-between bg-cream">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-terracotta"></i>
+                <h3 class="font-serif text-xl font-bold text-espresso">Your Yarn Basket</h3>
+            </div>
+            <button onclick="toggleCartDrawer(false)" class="p-2 rounded-full hover:bg-sand text-espresso transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Drawer Scrollable Body -->
+        <div class="flex-grow overflow-y-auto p-6 space-y-6">
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="space-y-3">
+                <!-- Cart items injected here -->
+            </div>
+
+            <!-- Checkout Form (Shown when cart has items) -->
+            <div id="checkout-form-section" class="hidden pt-4 border-t border-sand space-y-4">
+                <h4 class="font-serif text-lg font-bold text-espresso flex items-center gap-2">
+                    <i data-lucide="truck" class="w-4 h-4 text-sage"></i> Delivery Details (Pakistan)
+                </h4>
+
+                <form id="order-form" onsubmit="placeOrder(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-taupe mb-1">Full Name *</label>
+                        <input type="text" id="cust-name" required placeholder="e.g., Ayesha Khan" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-taupe mb-1">Phone / WhatsApp *</label>
+                            <input type="tel" id="cust-phone" required placeholder="0300-1234567" 
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-taupe mb-1">City *</label>
+                            <input type="text" id="cust-city" required placeholder="Lahore, Karachi, Islamabad..." 
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-taupe mb-1">Complete Delivery Address *</label>
+                        <textarea id="cust-address" rows="2" required placeholder="House #, Street, Area / Sector..." 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-taupe mb-1">Payment Method *</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment-method" value="Cash on Delivery (COD)" checked class="peer hidden">
+                                <div class="p-2.5 rounded-xl border border-sand bg-cream text-center text-xs font-semibold peer-checked:border-terracotta peer-checked:bg-terracotta/10 peer-checked:text-terracotta transition-all">
+                                    💵 COD
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment-method" value="Easypaisa" class="peer hidden">
+                                <div class="p-2.5 rounded-xl border border-sand bg-cream text-center text-xs font-semibold peer-checked:border-sage peer-checked:bg-sageLight peer-checked:text-sage transition-all">
+                                    📱 Easypaisa
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="payment-method" value="JazzCash" class="peer hidden">
+                                <div class="p-2.5 rounded-xl border border-sand bg-cream text-center text-xs font-semibold peer-checked:border-terracotta peer-checked:bg-terracotta/10 peer-checked:text-terracotta transition-all">
+                                    💳 JazzCash
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-taupe mb-1">Custom Color / Gift Note (Optional)</label>
+                        <input type="text" id="cust-note" placeholder="e.g., Pink ribbon wrapping or custom yarn color" 
+                            class="w-full px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:border-terracotta">
+                    </div>
+
+                    <!-- Order Totals Summary -->
+                    <div class="bg-cream p-4 rounded-2xl border border-sand space-y-1.5 text-sm">
+                        <div class="flex justify-between text-taupe">
+                            <span>Subtotal</span>
+                            <span id="cart-subtotal">Rs. 0</span>
+                        </div>
+                        <div class="flex justify-between text-taupe">
+                            <span>Standard Delivery</span>
+                            <span id="cart-delivery">Rs. 250</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-espresso text-base pt-2 border-t border-sand">
+                            <span>Total Payable</span>
+                            <span id="cart-total" class="text-terracotta">Rs. 0</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-terracotta hover:bg-terracottaDark text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                        Confirm & Place Order <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== ORDER CONFIRMATION RECEIPT MODAL ==================== -->
+    <div id="receipt-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-espresso/60 backdrop-blur-xs">
+        <div class="bg-warmWhite w-full max-w-md rounded-3xl border border-sand shadow-2xl overflow-hidden animate-fade-in">
+            <div class="bg-sage text-white p-6 text-center relative">
+                <div class="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="check" class="w-8 h-8 text-white"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold">Order Confirmed!</h3>
+                <p class="text-xs text-white/90 mt-1">Thank you for supporting handmade crochet art 🧶</p>
+            </div>
+
+            <div class="p-6 space-y-4">
+                <div class="bg-cream p-4 rounded-2xl border border-sand text-sm space-y-2">
+                    <div class="flex justify-between">
+                        <span class="text-taupe">Order ID:</span>
+                        <span id="receipt-order-id" class="font-bold text-espresso">#KK-1024</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-taupe">Customer:</span>
+                        <span id="receipt-customer" class="font-semibold text-espresso">Ayesha Khan</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-taupe">Payment:</span>
+                        <span id="receipt-payment" class="font-semibold text-sage">Cash on Delivery</span>
+                    </div>
+                    <div class="border-t border-sand pt-2 mt-2">
+                        <p class="text-xs font-semibold text-taupe mb-1">Items Ordered:</p>
+                        <div id="receipt-items" class="text-xs text-espresso space-y-1"></div>
+                    </div>
+                    <div class="flex justify-between font-bold text-base text-terracotta pt-2 border-t border-sand">
+                        <span>Total Amount:</span>
+                        <span id="receipt-total">Rs. 2,100</span>
+                    </div>
+                </div>
+
+                <!-- Direct WhatsApp Action Button -->
+                <a id="whatsapp-order-link" href="#" target="_blank" rel="noopener noreferrer" 
+                   class="w-full py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                    <i data-lucide="message-circle" class="w-5 h-5"></i> Send Order on WhatsApp
+                </a>
+
+                <button onclick="closeReceiptModal()" class="w-full py-2.5 rounded-xl bg-sand/70 hover:bg-sand text-espresso font-semibold text-xs transition-all">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-espresso text-cream/80 py-10 px-4 mt-16">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row items-center gap-3.5">
+                <img id="footer-brand-logo" src="" alt="Chanmi Crochet Logo" class="w-14 h-14 rounded-full object-cover border-2 border-cream/25 bg-[#F5F1EC]">
+                <div>
+                    <h4 id="footer-brand-name" class="font-serif text-xl font-bold text-cream">Chanmi Crochet</h4>
+                    <p class="text-xs text-cream/60 mt-1">Est. 2023 • Aesthetic Design. Every stitch tells a story in Pakistan.</p>
+                </div>
+            </div>
+            <div class="text-xs text-cream/60">
+                <p>Delivery across Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad & all cities.</p>
+                <p class="mt-1">© 2026 Chanmi Crochet. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        // ==================== CHANMI FLORAL WREATH LOGO (MATCHING UPLOADED 1000041252.PNG) ====================
+        const DEFAULT_BRAND_LOGO_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+                <rect width="300" height="300" fill="#F5F1EC"/>
+                <!-- Delicate Botanical Crescent Wreath -->
+                <g fill="none" stroke="#8F675E" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M210 72 C175 34, 108 32, 68 78 C32 118, 32 184, 72 228 C102 260, 144 268, 174 262" stroke-width="2.1"/>
+                    <!-- Sage Leaves -->
+                    <path d="M188 53 C196 42, 208 42, 212 52 C202 58, 193 58, 188 53 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M150 42 C144 30, 152 20, 162 24 C162 34, 156 40, 150 42 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M138 45 C132 56, 140 66, 150 62 C150 52, 144 47, 138 45 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M76 72 C64 66, 56 76, 62 86 C72 84, 76 78, 76 72 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M46 136 C34 128, 30 112, 40 106 C48 116, 48 128, 46 136 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M48 158 C58 148, 68 152, 66 164 C58 168, 52 164, 48 158 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M64 218 C50 214, 42 202, 50 194 C60 200, 64 210, 64 218 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M92 244 C102 234, 114 238, 112 248 C102 252, 96 248, 92 244 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <path d="M124 260 C134 252, 146 254, 144 264 C134 268, 128 264, 124 260 Z" fill="#9AA48C" stroke="#7E8871" stroke-width="1.2"/>
+                    <!-- Delicate Blossoms -->
+                    <g transform="translate(174, 34)">
+                        <circle cx="0" cy="0" r="3" fill="#9E6E64"/>
+                        <path d="M0 -3 C-7 -12, 7 -12, 0 -3 M3 0 C12 -7, 12 7, 3 0 M-3 0 C-12 -7, -12 7, -3 0" fill="#FAF7F2" stroke="#8F675E" stroke-width="1.3"/>
+                    </g>
+                    <g transform="translate(94, 52)">
+                        <circle cx="0" cy="0" r="3.5" fill="#9E6E64"/>
+                        <path d="M0 -3 C-9 -14, 9 -14, 0 -3 M3 0 C14 -9, 14 9, 3 0 M0 3 C-9 14, 9 14, 0 3 M-3 0 C-14 -9, -14 9, -3 0" fill="#FAF7F2" stroke="#8F675E" stroke-width="1.3"/>
+                    </g>
+                    <g transform="translate(116, 78)">
+                        <circle cx="0" cy="0" r="2.8" fill="#9E6E64"/>
+                        <path d="M0 -2 C-7 -11, 7 -11, 0 -2 M3 0 C11 -6, 11 6, 3 0 M-3 0 C-11 -6, -11 6, -3 0" fill="#FAF7F2" stroke="#8F675E" stroke-width="1.2"/>
+                    </g>
+                    <g transform="translate(66, 186)">
+                        <circle cx="0" cy="0" r="4.5" fill="#9E6E64"/>
+                        <path d="M0 -4 C-11 -18, 11 -18, 0 -4 M4 -1 C17 -11, 18 7, 4 2 M3 4 C11 17, -7 18, -1 4 M-4 2 C-18 8, -17 -10, -4 -1" fill="#FAF7F2" stroke="#8F675E" stroke-width="1.4"/>
+                    </g>
+                    <g transform="translate(98, 206)">
+                        <circle cx="0" cy="0" r="2.8" fill="#9E6E64"/>
+                        <path d="M0 -2 C-7 -11, 7 -11, 0 -2 M3 0 C11 -6, 11 6, 3 0 M-3 0 C-11 -6, -11 6, -3 0" fill="#FAF7F2" stroke="#8F675E" stroke-width="1.2"/>
+                    </g>
+                    <!-- Small Berries -->
+                    <circle cx="176" cy="60" r="3" fill="#B58E83" stroke="none"/>
+                    <circle cx="105" cy="116" r="3" fill="#B58E83" stroke="none"/>
+                    <circle cx="48" cy="176" r="2.8" fill="#B58E83" stroke="none"/>
+                    <circle cx="136" cy="246" r="2.8" fill="#B58E83" stroke="none"/>
+                </g>
+                <!-- Brand Typography: chanmi -->
+                <text x="174" y="156" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="52" fill="#966A60" letter-spacing="1">chanm<tspan>ı</tspan></text>
+                <!-- Tulip Crown over 'i' -->
+                <g transform="translate(245, 112)" fill="none" stroke="#8F675E" stroke-width="1.6">
+                    <path d="M-6 2 C-6 9, 6 9, 6 2 L4 -5 L0 0 L-4 -5 Z" fill="#FAF7F2"/>
+                    <path d="M0 0 L0 -6"/>
+                </g>
+                <!-- Subtitle: EST. 2023 / Aesthetic Design -->
+                <text x="174" y="180" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="600" fill="#8C6D65" letter-spacing="2.2">EST. 2023</text>
+                <text x="174" y="198" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#8C6D65" letter-spacing="1.2">Aesthetic Design</text>
+            </svg>
+        `);
+
+        // ==================== INITIAL DATA & STATE ====================
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'prod-1',
+                name: 'Crochet Sunflower & Rose Bouquet',
+                price: 2200,
+                category: 'Flowers & Bouquets',
+                description: 'Everlasting hand-crocheted sunflower and pastel rose bouquet wrapped in Korean kraft paper with satin ribbon. Never wilts!',
+                illustrationType: 'bouquet',
+                imageUrl: ''
+            },
+            {
+                id: 'prod-2',
+                name: 'Amigurumi Honey Teddy Bear',
+                price: 1650,
+                category: 'Amigurumi & Toys',
+                description: 'Soft, huggable 9-inch handmade crochet teddy bear wearing a tiny sage green scarf. Safe for kids and ideal for gifting.',
+                illustrationType: 'teddy',
+                imageUrl: ''
+            },
+            {
+                id: 'prod-3',
+                name: 'Boho Granny Square Tote Bag',
+                price: 2800,
+                category: 'Bags & Accessories',
+                description: 'Spacious aesthetic crochet shoulder tote crafted with 100% cotton yarn in earthy terracotta, cream, and sage tones.',
+                illustrationType: 'tote',
+                imageUrl: ''
+            },
+            {
+                id: 'prod-4',
+                name: 'Daisy Flower Coasters (Set of 4)',
+                price: 950,
+                category: 'Home Decor',
+                description: 'Add a cozy aesthetic touch to your tea or coffee table with these thick, absorbent hand-stitched daisy coasters.',
+                illustrationType: 'coaster',
+                imageUrl: ''
+            },
+            {
+                id: 'prod-5',
+                name: 'Cozy Knit Baby Booties & Beanie',
+                price: 1450,
+                category: 'Baby & Wearables',
+                description: 'Ultra-soft, skin-friendly merino blend baby booties with wooden buttons. Available for 0-6 and 6-12 months.',
+                illustrationType: 'booties',
+                imageUrl: ''
+            },
+            {
+                id: 'prod-6',
+                name: 'Chunky Yarn Tulip Keychain Duo',
+                price: 650,
+                category: 'Bags & Accessories',
+                description: 'Cute handmade tulip charms for your bags, car keys, or AirPods case. Available in peach, lilac, and butter yellow.',
+                illustrationType: 'tulip',
+                imageUrl: ''
+            }
+        ];
+
+        // State Variables
+        let products = [];
+        let cart = [];
+        let orders = [];
+        let activeCategory = 'All';
+        let uploadedImageBase64 = '';
+        let shopSettings = {
+            brandName: 'Chanmi Crochet',
+            whatsappNumber: '923001234567',
+            brandLogo: DEFAULT_BRAND_LOGO_SVG
+        };
+
+        // ==================== CUSTOM SVG ILLUSTRATIONS GENERATOR ====================
+        function getCrochetSVG(type) {
+            const svgs = {
+                bouquet: `
+                    <svg class="w-36 h-36" viewBox="0 0 160 160" fill="none">
+                        <path d="M45 75 L80 145 L115 75 Z" fill="#E6D5C1"/>
+                        <path d="M68 108 Q55 100 60 113 Q68 115 80 110 Q92 115 100 113 Q105 100 92 108 Z" fill="#C86D51"/>
+                        <path d="M80 85 L62 58 M80 85 L80 46 M80 85 L98 58" stroke="#5E735A" stroke-width="3.5" stroke-linecap="round"/>
+                        <circle cx="80" cy="45" r="16" fill="#F2B84B"/>
+                        <circle cx="80" cy="45" r="8" fill="#5C3A21"/>
+                        <circle cx="58" cy="58" r="11" fill="#D97A64"/>
+                        <circle cx="102" cy="58" r="11" fill="#E8998D"/>
+                    </svg>`,
+                teddy: `
+                    <svg class="w-36 h-36" viewBox="0 0 160 160" fill="none">
+                        <circle cx="55" cy="48" r="13" fill="#C68B59"/>
+                        <circle cx="105" cy="48" r="13" fill="#C68B59"/>
+                        <circle cx="55" cy="48" r="6" fill="#E6B88A"/>
+                        <circle cx="105" cy="48" r="6" fill="#E6B88A"/>
+                        <ellipse cx="80" cy="112" rx="28" ry="30" fill="#C68B59"/>
+                        <circle cx="80" cy="68" r="26" fill="#D49A6A"/>
+                        <ellipse cx="80" cy="74" rx="11" ry="8" fill="#F5E6D3"/>
+                        <circle cx="80" cy="71" r="3.5" fill="#3D2817"/>
+                        <circle cx="70" cy="63" r="3" fill="#2D241E"/>
+                        <circle cx="90" cy="63" r="3" fill="#2D241E"/>
+                        <path d="M58 92 Q80 100 102 92" stroke="#7A8B76" stroke-width="8" stroke-linecap="round"/>
+                        <path d="M94 93 L98 112" stroke="#7A8B76" stroke-width="7" stroke-linecap="round"/>
+                    </svg>`,
+                tote: `
+                    <svg class="w-36 h-36" viewBox="0 0 160 160" fill="none">
+                        <path d="M55 62 C55 32, 105 32, 105 62" stroke="#C86D51" stroke-width="6" fill="none" stroke-linecap="round"/>
+                        <rect x="38" y="60" width="84" height="72" rx="10" fill="#EFE5D8" stroke="#D4C3B0" stroke-width="2"/>
+                        <rect x="46" y="68" width="32" height="26" rx="4" fill="#C86D51"/>
+                        <circle cx="62" cy="81" r="6" fill="#F2B84B"/>
+                        <rect x="82" y="68" width="32" height="26" rx="4" fill="#7A8B76"/>
+                        <circle cx="98" cy="81" r="6" fill="#FAF7F2"/>
+                        <rect x="46" y="98" width="32" height="26" rx="4" fill="#7A8B76"/>
+                        <circle cx="62" cy="111" r="6" fill="#FAF7F2"/>
+                        <rect x="82" y="98" width="32" height="26" rx="4" fill="#C86D51"/>
+                        <circle cx="98" cy="111" r="6" fill="#F2B84B"/>
+                    </svg>`,
+                coaster: `
+                    <svg class="w-36 h-36" viewBox="0 0 160 160" fill="none">
+                        <circle cx="80" cy="80" r="44" fill="#FFFDF9" stroke="#E5DDD3" stroke-width="3" stroke-dasharray="6 4"/>
+                        <circle cx="80" cy="50" r="11" fill="#FFFDF9" stroke="#E5DDD3" stroke-width="2"/>
+                        <circle cx="106" cy="65" r="11" fill="#FFFDF9" stroke="#E5DDD3" stroke-width="2"/>
+                        <circle cx="106" cy="95" r="11" fill="#FFFDF9" stroke="#E5DDD3" stroke-width="2"/>
+                        <circle cx="80" cy="110" r="11" fill="#FFFDF9" stroke="#E5DDD3" stroke-width="2"/>
+                        <circle cx="54" cy="95" r="11" fill="#FFFDF9" stroke="#E5DDD3" stroke-width="2"/>
+                        <circle cx="54" cy="65" r="11" fill="#FFFDF9" stroke="#E5DDD3" stroke-width="2"/>
+                        <circle cx="80" cy="80" r="18" fill="#F2B84B"/>
+                    </svg>`,
+                booties: `
+                    <svg class="w-36 h-36" viewBox="0 0 160 160" fill="none">
+                        <path d="M45 65 L75 65 L75 95 C95 95, 112 102, 112 116 C112 126, 98 128, 75 128 L48 128 C40 128, 38 118, 45 102 Z" fill="#E8998D"/>
+                        <rect x="42" y="58" width="36" height="14" rx="5" fill="#FAF7F2" stroke="#D97A64" stroke-width="1.5"/>
+                        <circle cx="70" cy="65" r="3" fill="#8C5E3C"/>
+                    </svg>`,
+                tulip: `
+                    <svg class="w-36 h-36" viewBox="0 0 160 160" fill="none">
+                        <circle cx="80" cy="36" r="10" stroke="#C8A98E" stroke-width="3" fill="none"/>
+                        <path d="M80 46 L80 65" stroke="#C8A98E" stroke-width="3"/>
+                        <path d="M80 95 L80 132" stroke="#7A8B76" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M80 122 Q62 110 66 96 Q78 106 80 122" fill="#7A8B76"/>
+                        <path d="M62 72 C62 96, 98 96, 98 72 L90 58 L80 68 L70 58 Z" fill="#F29E8E"/>
+                    </svg>`
+            };
+            return svgs[type] || svgs.bouquet;
+        }
+
+        // ==================== INITIALIZATION & STORAGE ====================
+        function initApp() {
+            // Load Products from localStorage or fallback to defaults
+            const savedProducts = localStorage.getItem('crochet_shop_products');
+            if (savedProducts) {
+                try {
+                    products = JSON.parse(savedProducts);
+                } catch (e) {
+                    products = [...DEFAULT_PRODUCTS];
+                }
+            } else {
+                products = [...DEFAULT_PRODUCTS];
+                saveProducts();
+            }
+
+            // Load Cart
+            const savedCart = localStorage.getItem('crochet_shop_cart');
+            if (savedCart) {
+                try { cart = JSON.parse(savedCart); } catch (e) { cart = []; }
+            }
+
+            // Load Orders
+            const savedOrders = localStorage.getItem('crochet_shop_orders');
+            if (savedOrders) {
+                try { orders = JSON.parse(savedOrders); } catch (e) { orders = []; }
+            }
+
+            // Load Shop Settings
+            const savedSettings = localStorage.getItem('crochet_shop_settings');
+            if (savedSettings) {
+                try {
+                    const parsed = JSON.parse(savedSettings);
+                    shopSettings = {
+                        brandName: parsed.brandName || 'Chanmi Crochet',
+                        whatsappNumber: parsed.whatsappNumber || '923001234567',
+                        brandLogo: parsed.brandLogo || DEFAULT_BRAND_LOGO_SVG
+                    };
+                    document.getElementById('setting-brand').value = shopSettings.brandName;
+                    document.getElementById('setting-whatsapp').value = shopSettings.whatsappNumber;
+                } catch (e) {}
+            }
+            updateBrandDisplay();
+
+            renderProducts();
+            renderAdminProducts();
+            updateCartUI();
+            renderOrders();
+            lucide.createIcons();
+        }
+
+        function saveProducts() {
+            localStorage.setItem('crochet_shop_products', JSON.stringify(products));
+        }
+
+        function saveCart() {
+            localStorage.setItem('crochet_shop_cart', JSON.stringify(cart));
+        }
+
+        function saveOrders() {
+            localStorage.setItem('crochet_shop_orders', JSON.stringify(orders));
+        }
+
+        function saveShopSettings() {
+            const brand = document.getElementById('setting-brand').value.trim() || 'Chanmi Crochet';
+            const wa = document.getElementById('setting-whatsapp').value.trim().replace(/[^0-9]/g, '') || '923001234567';
+            shopSettings = {
+                brandName: brand,
+                whatsappNumber: wa,
+                brandLogo: shopSettings.brandLogo || DEFAULT_BRAND_LOGO_SVG
+            };
+            localStorage.setItem('crochet_shop_settings', JSON.stringify(shopSettings));
+            updateBrandDisplay();
+            showToast('Shop settings saved successfully!', 'success');
+        }
+
+        function handleBrandLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                shopSettings.brandLogo = e.target.result;
+                localStorage.setItem('crochet_shop_settings', JSON.stringify(shopSettings));
+                updateBrandDisplay();
+                showToast('Brand profile picture updated!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetBrandLogo() {
+            shopSettings.brandLogo = DEFAULT_BRAND_LOGO_SVG;
+            localStorage.setItem('crochet_shop_settings', JSON.stringify(shopSettings));
+            updateBrandDisplay();
+            showToast('Default Chanmi floral logo restored!', 'info');
+        }
+
+        function updateBrandDisplay() {
+            const logoSrc = shopSettings.brandLogo || DEFAULT_BRAND_LOGO_SVG;
+            document.getElementById('header-brand-name').textContent = shopSettings.brandName;
+            document.getElementById('footer-brand-name').textContent = shopSettings.brandName;
+            document.title = `${shopSettings.brandName} | Handmade Crochet Store`;
+
+            ['header-brand-logo', 'hero-badge-logo', 'hero-card-logo', 'footer-brand-logo', 'setting-logo-preview'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.src = logoSrc;
+            });
+        }
+
+        // ==================== NAVIGATION & TABS ====================
+        function switchTab(tabName) {
+            // Hide all sections
+            ['shop', 'seller', 'orders'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`nav-${t}`);
+                btn.classList.remove('bg-espresso', 'text-cream');
+                btn.classList.add('text-espresso', 'hover:bg-sand');
+            });
+
+            // Show target section
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.add('bg-espresso', 'text-cream');
+            activeBtn.classList.remove('text-espresso', 'hover:bg-sand');
+
+            if (tabName === 'seller') renderAdminProducts();
+            if (tabName === 'orders') renderOrders();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== STOREFRONT CATALOG RENDERING ====================
+        function setCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(pill => {
+                if (pill.textContent.includes(cat) || (cat === 'All' && pill.textContent.includes('All Items'))) {
+                    pill.classList.add('bg-espresso', 'text-cream');
+                    pill.classList.remove('bg-warmWhite', 'text-espresso', 'border', 'border-sand');
+                } else {
+                    pill.classList.remove('bg-espresso', 'text-cream');
+                    pill.classList.add('bg-warmWhite', 'text-espresso', 'border', 'border-sand');
+                }
+            });
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const emptyState = document.getElementById('empty-products');
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+
+            const filtered = products.filter(p => {
+                const matchesCat = activeCategory === 'All' || p.category === activeCategory;
+                const matchesQuery = p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => {
+                const mediaContent = product.imageUrl
+                    ? `<img src="${product.imageUrl}" alt="${product.name}" onerror="this.onerror=null; this.parentElement.innerHTML='${getCrochetSVG(product.illustrationType || 'bouquet').replace(/"/g, '&quot;')}';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">`
+                    : `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-sand/50 via-cream to-sageLight/40 group-hover:scale-105 transition-transform duration-500">
+                        ${getCrochetSVG(product.illustrationType || 'bouquet')}
+                       </div>`;
+
+                return `
+                <article class="group bg-warmWhite rounded-3xl border border-sand overflow-hidden card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="relative h-60 overflow-hidden bg-cream">
+                            ${mediaContent}
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-warmWhite/90 backdrop-blur-xs text-[11px] font-semibold text-espresso border border-sand shadow-xs">
+                                ${product.category}
+                            </span>
+                        </div>
+                        <div class="p-5 sm:p-6">
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-serif text-lg sm:text-xl font-bold text-espresso leading-snug">${product.name}</h4>
+                            </div>
+                            <p class="text-taupe text-xs sm:text-sm mt-2 line-clamp-2 leading-relaxed">
+                                ${product.description}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="px-5 sm:px-6 pb-5 sm:pb-6 pt-2 flex items-center justify-between border-t border-sand/60">
+                        <div>
+                            <span class="text-[11px] text-taupe block">Price</span>
+                            <span class="font-bold text-lg text-terracotta">Rs. ${Number(product.price).toLocaleString()}</span>
+                        </div>
+                        <button onclick="addToCart('${product.id}')" 
+                            class="px-4 py-2.5 rounded-full bg-espresso hover:bg-terracotta text-cream text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1.5 shadow-xs active:scale-95">
+                            <i data-lucide="plus" class="w-4 h-4"></i> Add to Cart
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==================== SELLER PANEL (ADD / DELETE PRODUCTS) ====================
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageBase64 = e.target.result;
+                document.getElementById('prod-img-url').value = '';
+                showImagePreview(uploadedImageBase64);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewImageUrl(url) {
+            if (url.trim()) {
+                uploadedImageBase64 = '';
+                showImagePreview(url.trim());
+            } else {
+                clearImagePreview();
+            }
+        }
+
+        function showImagePreview(src) {
+            const wrapper = document.getElementById('img-preview-wrapper');
+            const img = document.getElementById('img-preview');
+            img.src = src;
+            wrapper.classList.remove('hidden');
+        }
+
+        function clearImagePreview() {
+            uploadedImageBase64 = '';
+            document.getElementById('prod-file').value = '';
+            document.getElementById('prod-img-url').value = '';
+            document.getElementById('img-preview-wrapper').classList.add('hidden');
+        }
+
+        function handleAddProduct(e) {
+            e.preventDefault();
+            const name = document.getElementById('prod-name').value.trim();
+            const price = parseInt(document.getElementById('prod-price').value, 10);
+            const category = document.getElementById('prod-category').value;
+            const description = document.getElementById('prod-desc').value.trim();
+            const urlInput = document.getElementById('prod-img-url').value.trim();
+
+            const finalImage = uploadedImageBase64 || urlInput || '';
+            const types = ['bouquet', 'teddy', 'tote', 'coaster', 'booties', 'tulip'];
+            const randomIllustration = types[Math.floor(Math.random() * types.length)];
+
+            const newProduct = {
+                id: 'prod-' + Date.now(),
+                name,
+                price,
+                category,
+                description,
+                imageUrl: finalImage,
+                illustrationType: randomIllustration
+            };
+
+            products.unshift(newProduct);
+            saveProducts();
+            renderProducts();
+            renderAdminProducts();
+
+            // Reset Form
+            document.getElementById('add-product-form').reset();
+            clearImagePreview();
+            showToast(`"${name}" added to your store!`, 'success');
+        }
+
+        function deleteProduct(productId) {
+            products = products.filter(p => p.id !== productId);
+            cart = cart.filter(item => item.productId !== productId);
+            saveProducts();
+            saveCart();
+            renderProducts();
+            renderAdminProducts();
+            updateCartUI();
+            showToast('Product removed from shop.', 'info');
+        }
+
+        function resetDemoProducts() {
+            products = [...DEFAULT_PRODUCTS];
+            saveProducts();
+            renderProducts();
+            renderAdminProducts();
+            showToast('Demo crochet catalog restored!', 'success');
+        }
+
+        function renderAdminProducts() {
+            const list = document.getElementById('admin-products-list');
+            document.getElementById('admin-product-count').textContent = products.length;
+
+            if (products.length === 0) {
+                list.innerHTML = `<p class="text-sm text-taupe text-center py-8">No products listed yet. Add your first crochet item on the left!</p>`;
+                return;
+            }
+
+            list.innerHTML = products.map(p => `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-cream border border-sand">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-xl bg-warmWhite border border-sand overflow-hidden flex-shrink-0 flex items-center justify-center">
+                            ${p.imageUrl 
+                                ? `<img src="${p.imageUrl}" class="w-full h-full object-cover">` 
+                                : `<span class="text-lg">🧶</span>`}
+                        </div>
+                        <div class="min-w-0">
+                            <h5 class="font-semibold text-sm text-espresso truncate">${p.name}</h5>
+                            <div class="flex items-center gap-2 text-xs text-taupe mt-0.5">
+                                <span class="font-bold text-terracotta">Rs. ${Number(p.price).toLocaleString()}</span>
+                                <span>•</span>
+                                <span class="truncate">${p.category}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="deleteProduct('${p.id}')" title="Delete Item"
+                        class="p-2 rounded-xl text-taupe hover:text-red-600 hover:bg-red-50 transition-colors flex-shrink-0">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // ==================== SHOPPING CART & CHECKOUT ====================
+        function toggleCartDrawer(open) {
+            const backdrop = document.getElementById('cart-drawer-backdrop');
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                backdrop.classList.remove('hidden');
+                setTimeout(() => drawer.classList.remove('translate-x-full'), 10);
+            } else {
+                drawer.classList.add('translate-x-full');
+                setTimeout(() => backdrop.classList.add('hidden'), 300);
+            }
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const existing = cart.find(item => item.productId === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ productId, qty: 1 });
+            }
+
+            saveCart();
+            updateCartUI();
+            showToast(`Added "${product.name}" to basket!`, 'success');
+        }
+
+        function updateCartQty(productId, delta) {
+            const item = cart.find(i => i.productId === productId);
+            if (!item) return;
+
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.productId !== productId);
+            }
+            saveCart();
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const checkoutSection = document.getElementById('checkout-form-section');
+            const countBadge = document.getElementById('cart-count');
+
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            countBadge.textContent = totalQty;
+
+            if (cart.length === 0) {
+                checkoutSection.classList.add('hidden');
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="w-16 h-16 rounded-full bg-cream border border-sand flex items-center justify-center mx-auto mb-3 text-taupe">
+                            <i data-lucide="shopping-bag" class="w-7 h-7"></i>
+                        </div>
+                        <h4 class="font-serif text-lg font-bold text-espresso">Your basket is empty</h4>
+                        <p class="text-xs text-taupe mt-1 mb-4">Add some cozy handmade crochet items to place an order.</p>
+                        <button onclick="toggleCartDrawer(false)" class="px-5 py-2 rounded-full bg-terracotta text-white text-xs font-semibold">
+                            Browse Shop
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            checkoutSection.classList.remove('hidden');
+            let subtotal = 0;
+
+            container.innerHTML = cart.map(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (!product) return '';
+                const itemTotal = product.price * item.qty;
+                subtotal += itemTotal;
+
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-cream border border-sand">
+                        <div class="min-w-0 flex-1">
+                            <h5 class="font-semibold text-sm text-espresso truncate">${product.name}</h5>
+                            <p class="text-xs text-terracotta font-bold mt-0.5">Rs. ${product.price.toLocaleString()} each</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-warmWhite px-2 py-1 rounded-full border border-sand">
+                            <button onclick="updateCartQty('${product.id}', -1)" class="w-6 h-6 rounded-full hover:bg-sand flex items-center justify-center text-espresso font-bold text-sm">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateCartQty('${product.id}', 1)" class="w-6 h-6 rounded-full hover:bg-sand flex items-center justify-center text-espresso font-bold text-sm">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const deliveryFee = subtotal >= 4000 ? 0 : 250; // Free delivery over Rs. 4000
+            const grandTotal = subtotal + deliveryFee;
+
+            document.getElementById('cart-subtotal').textContent = `Rs. ${subtotal.toLocaleString()}`;
+            document.getElementById('cart-delivery').textContent = deliveryFee === 0 ? 'FREE' : `Rs. ${deliveryFee}`;
+            document.getElementById('cart-total').textContent = `Rs. ${grandTotal.toLocaleString()}`;
+            lucide.createIcons();
+        }
+
+        // ==================== PLACE ORDER & WHATSAPP INTEGRATION ====================
+        function placeOrder(e) {
+            e.preventDefault();
+            if (cart.length === 0) return;
+
+            const customerName = document.getElementById('cust-name').value.trim();
+            const customerPhone = document.getElementById('cust-phone').value.trim();
+            const customerCity = document.getElementById('cust-city').value.trim();
+            const customerAddress = document.getElementById('cust-address').value.trim();
+            const customerNote = document.getElementById('cust-note').value.trim();
+            const paymentMethod = document.querySelector('input[name="payment-method"]:checked').value;
+
+            let subtotal = 0;
+            const orderedItems = cart.map(item => {
+                const p = products.find(prod => prod.id === item.productId);
+                const lineTotal = p.price * item.qty;
+                subtotal += lineTotal;
+                return {
+                    name: p.name,
+                    qty: item.qty,
+                    price: p.price,
+                    lineTotal
+                };
+            });
+
+            const deliveryFee = subtotal >= 4000 ? 0 : 250;
+            const totalAmount = subtotal + deliveryFee;
+            const orderId = 'KK-' + Math.floor(1000 + Math.random() * 9000);
+
+            const newOrder = {
+                id: orderId,
+                date: new Date().toLocaleDateString('en-PK', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                customerName,
+                customerPhone,
+                customerCity,
+                customerAddress,
+                customerNote,
+                paymentMethod,
+                items: orderedItems,
+                deliveryFee,
+                totalAmount
+            };
+
+            orders.unshift(newOrder);
+            saveOrders();
+
+            // Clear Cart
+            cart = [];
+            saveCart();
+            updateCartUI();
+            toggleCartDrawer(false);
+            document.getElementById('order-form').reset();
+
+            // Populate & Show Confirmation Receipt Modal
+            showOrderReceipt(newOrder);
+            renderOrders();
+        }
+
+        function buildWhatsAppLink(order) {
+            const itemsText = order.items.map(i => `• ${i.name} (x${i.qty}) - Rs. ${i.lineTotal.toLocaleString()}`).join('\n');
+            const message = `*New Crochet Order - ${shopSettings.brandName}* 🧶\n` +
+                `*Order ID:* ${order.id}\n\n` +
+                `*Customer Details:*\n` +
+                `Name: ${order.customerName}\n` +
+                `Phone: ${order.customerPhone}\n` +
+                `City: ${order.customerCity}\n` +
+                `Address: ${order.customerAddress}\n` +
+                `Payment: ${order.paymentMethod}\n` +
+                (order.customerNote ? `Note: ${order.customerNote}\n` : '') +
+                `\n*Items Ordered:*\n${itemsText}\n\n` +
+                `Delivery: ${order.deliveryFee === 0 ? 'FREE' : 'Rs. ' + order.deliveryFee}\n` +
+                `*Total Bill: Rs. ${order.totalAmount.toLocaleString()}*`;
+
+            return `https://wa.me/${shopSettings.whatsappNumber}?text=${encodeURIComponent(message)}`;
+        }
+
+        function showOrderReceipt(order) {
+            document.getElementById('receipt-order-id').textContent = `#${order.id}`;
+            document.getElementById('receipt-customer').textContent = `${order.customerName} (${order.customerCity})`;
+            document.getElementById('receipt-payment').textContent = order.paymentMethod;
+            document.getElementById('receipt-total').textContent = `Rs. ${order.totalAmount.toLocaleString()}`;
+
+            document.getElementById('receipt-items').innerHTML = order.items.map(i => `
+                <div class="flex justify-between">
+                    <span>${i.name} × ${i.qty}</span>
+                    <span class="font-medium">Rs. ${i.lineTotal.toLocaleString()}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('whatsapp-order-link').href = buildWhatsAppLink(order);
+
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receipt-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== ORDERS HISTORY RENDERING ====================
+        function renderOrders() {
+            const container = document.getElementById('orders-list-container');
+            const badge = document.getElementById('orders-badge');
+
+            if (orders.length > 0) {
+                badge.textContent = orders.length;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            if (orders.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-warmWhite rounded-3xl border border-sand p-12 text-center">
+                        <div class="w-16 h-16 rounded-full bg-sageLight text-sage flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="package-open" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-espresso">No orders received yet</h3>
+                        <p class="text-sm text-taupe mt-1">When customers place an order from your shop, all details will appear here.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="bg-warmWhite p-5 sm:p-6 rounded-3xl border border-sand shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1 rounded-full bg-espresso text-cream text-xs font-bold">#${order.id}</span>
+                            <span class="text-xs text-taupe">${order.date}</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-sageLight text-sage text-xs font-semibold">${order.paymentMethod}</span>
+                        </div>
+                        <h4 class="font-serif text-lg font-bold text-espresso">${order.customerName} • <span class="font-sans text-sm font-normal text-taupe">${order.customerPhone}</span></h4>
+                        <p class="text-xs text-taupe">📍 ${order.customerAddress}, ${order.customerCity}</p>
+                        <div class="pt-1 text-xs text-espresso font-medium">
+                            Items: ${order.items.map(i => `${i.name} (x${i.qty})`).join(', ')}
+                        </div>
+                    </div>
+
+                    <div class="flex sm:flex-row md:flex-col items-center md:items-end justify-between gap-3 border-t md:border-t-0 pt-3 md:pt-0 border-sand">
+                        <div class="text-left md:text-right">
+                            <span class="text-[11px] text-taupe block">Total Bill</span>
+                            <span class="font-bold text-lg text-terracotta">Rs. ${order.totalAmount.toLocaleString()}</span>
+                        </div>
+                        <a href="${buildWhatsAppLink(order)}" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-2 rounded-full bg-[#25D366] hover:bg-[#1EBE5D] text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp Slip
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // ==================== TOAST NOTIFICATIONS ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-espresso text-cream' : 'bg-terracotta text-white';
+            
+            toast.className = `${bg} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-fade-in pointer-events-auto`;
+            toast.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-terracotta"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Start App on Window Load
+        window.onload = initApp;
+    </script>
+</body>
+</html>
